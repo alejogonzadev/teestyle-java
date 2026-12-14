@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeeStyle Co. — Tienda (prototipo)</title>
+<meta name="claude:search" content="Tienda en línea de camisetas TeeStyle Co. en modo prototipo: catálogo con existencias por talla, ediciones limitadas, personalizador de camisetas con vista previa y carrito con reserva temporal. Estilo de tienda de moda con fondo claro y acentos coral.">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div id="franjaDemo" class="franja-demo oculto">Prototipo en <b>modo demo</b>: funciona sin servidor y guarda los datos solo en este navegador. Los pagos son simulados.</div>
+<header class="barra">
+  <div class="dentro">
+    <a class="marca" href="index.html">TeeStyle<span>.</span>Co</a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#catalogo" data-filtro-rapido="limitada">Edición limitada</a>
+      <a href="#personaliza">Personaliza</a>
+      <a href="#" id="lnkPedido">Mi pedido</a>
+    </nav>
+    <div class="espacio"></div>
+    <a class="btn claro peq btn-panel" href="admin.html">Panel del equipo</a>
+    <button class="btn btn-carrito" id="btnCarrito" aria-label="Abrir carrito">
+      Carrito <span class="cuenta" id="cuenta">0</span> <span class="reloj" id="relojBarra"></span>
+    </button>
+  </div>
+</header>
+
+<section class="portada">
+  <div>
+    <h1>Camisetas con historia, <em>diseñadas en Colombia.</em></h1>
+    <p>Compra en línea sin esperar respuesta por chat. Ves las tallas que de verdad hay en bodega y recibes tu confirmación apenas pagas.</p>
+    <div class="acciones">
+      <a class="btn coral" href="#catalogo">Ver catálogo</a>
+      <a class="btn claro" href="#personaliza">Diseña la tuya</a>
+    </div>
+  </div>
+  <div class="arte" aria-hidden="true">
+    <div class="t t1" id="heroA"></div>
+    <div class="t t2" id="heroB"></div>
+    <div class="sello">Nueva<br>edición<br>limitada</div>
+  </div>
+</section>
+<div class="ventajas"><span>Existencias en tiempo real</span><span>Pago con tarjeta, PSE o Nequi</span><span>Tu talla queda reservada 15 minutos mientras pagas</span></div>
+
+<section class="seccion" id="catalogo">
+  <h2>Catálogo</h2>
+  <p class="sub">Toca una camiseta para elegir color y talla.</p>
+  <div class="filtros" role="group" aria-label="Filtrar catálogo">
+    <button class="chip" data-filtro="todo" aria-pressed="true">Todo</button>
+    <button class="chip" data-filtro="catalogo" aria-pressed="false">Colección permanente</button>
+    <button class="chip" data-filtro="limitada" aria-pressed="false">Edición limitada</button>
+  </div>
+  <div class="grilla" id="grilla"><p class="vacio">Cargando catálogo…</p></div>
+</section>
+
+<section class="seccion" id="personaliza">
+  <h2>Personaliza tu camiseta</h2>
+  <p class="sub">Escribe un texto o sube tu imagen. La propietaria revisa el arte antes de estampar y te avisa si hay que ajustar algo.</p>
+  <div class="personalizador">
+    <div class="lienzo" id="lienzoPers"></div>
+    <form id="formPers" novalidate>
+      <div class="campo"><span class="rot">Color de la camiseta</span><div class="muestras" id="persColores"></div></div>
+      <div class="campo"><span class="rot">Talla</span><div class="tallas" id="persTallas"></div><div class="ayuda" id="persDisp"></div></div>
+      <div class="campo"><label for="persTexto">Texto (máximo 40 caracteres)</label><input type="text" id="persTexto" maxlength="40" placeholder="Ej.: Equipo Los Parceros 2026"></div>
+      <div class="campo dos">
+        <div><label for="persColorTexto">Color del texto</label><select id="persColorTexto">
+          <option value="">Automático</option><option value="#1d1b2f">Tinta</option><option value="#f6efe3">Crema</option><option value="#ff5a3c">Coral</option><option value="#2f7d4f">Verde</option></select></div>
+        <div><label for="persImagen">Imagen (PNG o JPG)</label><input type="file" id="persImagen" accept="image/png,image/jpeg" class="entrada"></div>
+      </div>
+      <div class="ayuda">La imagen debe pesar menos de 500 KB. <button type="button" class="quitar" id="persQuitarImg">Quitar imagen</button></div>
+      <div class="total-pers"><span class="precio" id="persPrecio">$55.000</span><button class="btn coral" type="submit" id="persAgregar">Agregar al carrito</button></div>
+    </form>
+  </div>
+</section>
+
+<footer class="pie">
+  <div class="dentro">
+    <div><b>TeeStyle Co.</b> · Versión 1.0 (servidor en Java) · Proyecto de software, Corporación Universitaria Iberoamericana · <a href="admin.html">Panel del equipo</a></div>
+    <form class="consulta" id="formConsulta"><input id="refConsulta" placeholder="Referencia, ej. TS-10026" aria-label="Referencia del pedido"><button class="btn peq">Consultar pedido</button></form>
+  </div>
+</footer>
+
+<!-- modal de producto -->
+<div class="velo oculto" id="veloProducto">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mNombre">
+    <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+    <div class="lienzo" id="mFoto"></div>
+    <div class="cuerpo">
+      <div class="col" id="mColeccion"></div>
+      <h3 id="mNombre"></h3>
+      <div class="precio" id="mPrecio"></div>
+      <p id="mDesc" style="color:var(--tinta2)"></p>
+      <div class="campo"><span class="rot">Color</span><div class="muestras" id="mColores"></div></div>
+      <div class="campo"><span class="rot">Talla</span><div class="tallas" id="mTallas"></div><div class="ayuda" id="mDisp"></div></div>
+      <div class="campo" style="max-width:120px"><label for="mCant">Cantidad</label><select id="mCant"><option>1</option><option>2</option><option>3</option></select></div>
+      <button class="btn coral" id="mAgregar">Agregar al carrito</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal de pedido -->
+<div class="velo oculto" id="veloPedido">
+  <div class="modal" role="dialog" aria-modal="true" style="grid-template-columns:1fr;max-width:560px">
+    <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+    <div class="cuerpo" id="pedidoCuerpo"></div>
+  </div>
+</div>
+
+<!-- carrito -->
+<aside class="cajon" id="cajon" aria-label="Carrito de compras">
+  <header><h3 id="tituloCajon">Tu carrito</h3><button class="cerrar" style="position:static" id="cerrarCajon" aria-label="Cerrar carrito">×</button></header>
+  <div class="contenido" id="cajonContenido"></div>
+  <footer id="cajonPie"></footer>
+</aside>
+
+<script src="core.js"></script>
+<script src="comun.js"></script>
+<script src="tienda.js"></script>
+</body>
+</html>

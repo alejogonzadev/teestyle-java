@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeeStyle Co. — Panel del equipo (prototipo)</title>
+<meta name="claude:search" content="Panel administrativo del prototipo de TeeStyle Co.: resumen de ventas, pedidos, aprobación de artes, inventario, ventas por WhatsApp, reportes y conciliación de pagos. Barra lateral oscura y tablas.">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  body { background: #f3f1ec; }
+  .login { max-width: 380px; margin: 9vh auto; background: #fff; border-radius: 18px; padding: 30px; box-shadow: var(--sombra); }
+  .login h1 { font-family: var(--titulo); margin: 0 0 4px; }
+  .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  .lateral { background: var(--tinta); color: #e9e6f2; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .lateral .marca { color: #fff; margin: 0 8px 18px; }
+  .lateral button { text-align: left; background: transparent; border: 0; color: #cfcbe0; padding: 10px 12px; border-radius: 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .lateral button:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+  .lateral button[aria-current="page"] { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 600; }
+  .lateral .num { background: var(--coral); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 7px; }
+  .lateral .abajo { margin-top: auto; font-size: 12px; color: #a9a4c0; padding: 8px; }
+  .principal { padding: 24px 30px 40px; overflow: auto; }
+  .cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .cabecera h2 { font-family: var(--titulo); font-size: 28px; margin: 0; }
+  .vivo { font-size: 12px; color: var(--tinta2); display: flex; align-items: center; gap: 6px; }
+  .vivo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2fb36b; box-shadow: 0 0 0 3px rgba(47, 179, 107, .2); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi { background: #fff; border: 1px solid var(--linea); border-radius: var(--radio); padding: 16px; }
+  .kpi .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .e { font-size: 13px; color: var(--tinta2); }
+  .kpi.alerta { border-color: #f3c98b; background: #fffaf1; }
+  .caja { background: #fff; border: 1px solid var(--linea); border-radius: var(--radio); padding: 18px; margin-bottom: 18px; }
+  .caja h3 { margin: 0 0 12px; font-size: 16px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .t th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--tinta2); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--linea); }
+  .t td { padding: 9px 10px; border-bottom: 1px solid #f0ece5; vertical-align: middle; }
+  .t tr.clic { cursor: pointer; }
+  .t tr.clic:hover td { background: #faf7f2; }
+  .t tr.sel td { background: #fff4e5; }
+  .t .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bajo { color: var(--coral-osc); font-weight: 700; }
+  .stock-in { width: 70px; border: 1.5px solid var(--linea); border-radius: 8px; padding: 5px 8px; text-align: right; }
+  .detalle { position: sticky; top: 10px; }
+  .arte-prev { background: #efe9df; border-radius: 12px; padding: 10px; width: 170px; }
+  .barra-h { height: 10px; background: var(--coral); border-radius: 6px; }
+  .herr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .herr select { border: 1.5px solid var(--linea); border-radius: 10px; padding: 7px 10px; background: #fff; }
+  .ok-c { color: var(--verde); font-weight: 700; } .no-c { color: var(--rojo); font-weight: 700; }
+  @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .lateral { flex-direction: row; flex-wrap: wrap; } .lateral .abajo { display: none; } .cols { grid-template-columns: 1fr; } .principal { padding: 18px; } }
+</style>
+</head>
+<body>
+<div id="franjaDemo" class="franja-demo oculto">Prototipo en <b>modo demo</b>: los datos se guardan solo en este navegador.</div>
+
+<section class="login" id="vistaLogin">
+  <div class="marca">TeeStyle<span>.</span>Co</div>
+  <h1>Panel del equipo</h1>
+  <p class="sub" style="color:var(--tinta2)">Ingresa para gestionar pedidos e inventario.</p>
+  <form id="formLogin" novalidate>
+    <div class="campo"><label for="lUsuario">Usuario</label><input type="text" id="lUsuario" autocomplete="username"></div>
+    <div class="campo"><label for="lClave">Clave</label><input type="password" id="lClave" autocomplete="current-password"></div>
+    <button class="btn coral" style="width:100%;justify-content:center">Ingresar</button>
+    <p class="ayuda" style="text-align:center;margin-top:12px">Datos de prueba del prototipo: usuario <b>admin</b>, clave <b>teestyle2026</b></p>
+  </form>
+  <p style="text-align:center"><a href="index.html" style="font-size:14px">← Volver a la tienda</a></p>
+</section>
+
+<div class="app oculto" id="vistaApp">
+  <nav class="lateral" aria-label="Secciones del panel">
+    <a class="marca" href="index.html" title="Ver tienda">TeeStyle<span>.</span>Co</a>
+    <button data-vista="resumen" aria-current="page">Resumen</button>
+    <button data-vista="pedidos">Pedidos <span class="num oculto" id="numArte"></span></button>
+    <button data-vista="inventario">Inventario</button>
+    <button data-vista="whatsapp">Venta por WhatsApp</button>
+    <button data-vista="reportes">Reportes</button>
+    <button data-vista="conciliacion">Conciliación de pagos</button>
+    <div class="abajo">Sesión: Propietaria<br><button id="btnSalir" style="padding:6px 0;font-size:12px">Cerrar sesión</button><br><button id="btnReiniciar" style="padding:6px 0;font-size:12px">Reiniciar datos de demostración</button></div>
+  </nav>
+  <main class="principal">
+    <div class="cabecera"><h2 id="tituloVista">Resumen</h2><span class="vivo" id="vivo">Actualizado</span></div>
+    <div id="vista"></div>
+  </main>
+</div>
+
+<script src="core.js"></script>
+<script src="comun.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

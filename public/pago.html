@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pago del pedido — simulador sandbox</title>
+<meta name="claude:search" content="Pantalla de simulación de pago en modo sandbox para el prototipo de TeeStyle Co. Permite probar pagos con tarjeta, PSE o Nequi sin dinero real.">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  body { background: #eef0f4; }
+  .marco { max-width: 460px; margin: 30px auto; background: #fff; border-radius: 18px; box-shadow: 0 20px 50px rgba(20, 30, 60, .12); overflow: hidden; }
+  .cab { background: #16233b; color: #fff; padding: 18px 22px; }
+  .cab .sandbox { display: inline-block; background: #ffd54f; color: #3b2f00; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; letter-spacing: .5px; }
+  .cab h1 { font-size: 18px; margin: 8px 0 2px; }
+  .cab .monto { font-size: 30px; font-weight: 700; }
+  .cab .ref { opacity: .75; font-size: 13px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #e3e6ec; }
+  .tabs button { border: 0; background: #fff; padding: 13px 6px; font-weight: 600; color: #5b6478; border-bottom: 3px solid transparent; }
+  .tabs button[aria-selected="true"] { color: #16233b; border-bottom-color: var(--coral); }
+  .panel { padding: 20px 22px 24px; }
+  .prueba { background: #f4f6fa; border: 1px dashed #b9c1d1; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #4b5468; margin-bottom: 16px; }
+  .prueba code { background: #fff; padding: 1px 5px; border-radius: 4px; }
+  .resultado { text-align: center; padding: 30px 22px; }
+  .resultado .icono { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 12px; font-size: 34px; color: #fff; }
+  .ok .icono { background: var(--verde); } .no .icono { background: var(--rojo); }
+  .nota-legal { text-align: center; font-size: 12px; color: #6b7385; max-width: 460px; margin: 0 auto 30px; }
+</style>
+</head>
+<body>
+<div class="marco">
+  <div class="cab">
+    <span class="sandbox">SANDBOX · PAGO DE PRUEBA</span>
+    <h1>Simulador de pasarela de pagos</h1>
+    <div class="monto" id="monto">—</div>
+    <div class="ref">TeeStyle Co. · Pedido <span id="ref">—</span> · Reserva: <b id="reloj">—</b></div>
+  </div>
+  <div id="formas">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="CARD">Tarjeta</button>
+      <button role="tab" aria-selected="false" data-tab="PSE">PSE</button>
+      <button role="tab" aria-selected="false" data-tab="NEQUI">Nequi</button>
+    </div>
+    <form class="panel" id="fCARD" novalidate>
+      <div class="prueba">Tarjetas de prueba: <code>4242 4242 4242 4242</code> aprobada · <code>4111 1111 1111 1111</code> rechazada. Cualquier fecha futura y CVC.</div>
+      <div class="campo"><label for="tNum">Número de tarjeta</label><input type="text" id="tNum" inputmode="numeric" placeholder="4242 4242 4242 4242" autocomplete="off"></div>
+      <div class="dos"><div class="campo"><label for="tVence">Vence (MM/AA)</label><input type="text" id="tVence" placeholder="12/28" autocomplete="off"></div><div class="campo"><label for="tCvc">CVC</label><input type="text" id="tCvc" placeholder="123" autocomplete="off"></div></div>
+      <div class="campo"><label for="tNombre">Nombre en la tarjeta</label><input type="text" id="tNombre" autocomplete="off"></div>
+      <button class="btn coral" style="width:100%;justify-content:center">Pagar</button>
+    </form>
+    <form class="panel oculto" id="fPSE" novalidate>
+      <div class="prueba">En el sandbox no se redirige a ningún banco. Elige qué respuesta quieres simular.</div>
+      <div class="campo"><label for="pBanco">Banco</label><select id="pBanco"><option>Banco de prueba A</option><option>Banco de prueba B</option></select></div>
+      <div class="campo"><label for="pRes">Resultado a simular</label><select id="pRes"><option value="aprobado">Aprobado</option><option value="rechazado">Rechazado</option></select></div>
+      <button class="btn coral" style="width:100%;justify-content:center">Pagar con PSE</button>
+    </form>
+    <form class="panel oculto" id="fNEQUI" novalidate>
+      <div class="prueba">En el sandbox no se envía notificación al celular. Elige qué respuesta quieres simular.</div>
+      <div class="campo"><label for="nCel">Celular Nequi</label><input type="tel" id="nCel" placeholder="300 000 0000"></div>
+      <div class="campo"><label for="nRes">Resultado a simular</label><select id="nRes"><option value="aprobado">Aprobado</option><option value="rechazado">Rechazado</option></select></div>
+      <button class="btn coral" style="width:100%;justify-content:center">Pagar con Nequi</button>
+    </form>
+  </div>
+  <div id="resultado" class="resultado oculto"></div>
+</div>
+<p class="nota-legal">Pantalla de simulación para el prototipo. No procesa dinero real ni pide datos bancarios reales. En la versión final esta etapa la hace la pasarela de pagos contratada.</p>
+<script src="core.js"></script>
+<script src="comun.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var ref = new URLSearchParams(location.search).get('ref') || TS.almacen.get('teestyle_pago_ref');
+  var fin = 0, pedido = null, enviando = false;
+
+  function mostrarResultado(p, estado) {
+    $('#formas').classList.add('oculto');
+    var r = $('#resultado'); r.classList.remove('oculto');
+    if (estado === 'APPROVED') {
+      TS.almacen.del('teestyle_cart');
+      TS.almacen.set('teestyle_ultimo_pedido', p.ref);
+      r.className = 'resultado ok';
+      r.innerHTML = '<div class="icono">✓</div><h2 style="margin:0 0 6px">Pago aprobado</h2><p>Tu pedido <b>' + TS.esc(p.ref) + '</b> quedó confirmado.<br>' +
+        (p.estado === 'arte_pendiente' ? 'La propietaria revisará tu arte antes de estampar.' : 'Te avisaremos cuando salga el envío.') + '</p>' +
+        '<p>' + TS.badge(p.estado) + '</p><a class="btn" href="index.html#pedido=' + encodeURIComponent(p.ref) + '">Ver mi pedido</a> <a class="btn claro" href="index.html">Seguir comprando</a>';
+    } else {
+      r.className = 'resultado no';
+      r.innerHTML = '<div class="icono">✕</div><h2 style="margin:0 0 6px">' + (p.estado === 'cancelado' ? 'La reserva venció' : 'Pago rechazado') + '</h2><p>No se hizo ningún cobro. Las unidades que tenías reservadas volvieron al inventario.</p>' +
+        '<a class="btn" href="index.html">Volver a la tienda</a>';
+    }
+  }
+  function cargar() {
+    if (!ref) { $('#formas').innerHTML = '<p class="panel">Falta la referencia del pedido.</p>'; return; }
+    TS.api('GET', 'pedidos/' + encodeURIComponent(ref)).then(function (r) {
+      pedido = r.pedido;
+      $('#monto').textContent = TS.pesos(pedido.total);
+      $('#ref').textContent = pedido.ref;
+      if (pedido.estado !== 'pendiente_pago') return mostrarResultado(pedido, pedido.pago.estado === 'APPROVED' ? 'APPROVED' : 'DECLINED');
+      return TS.api('GET', 'carrito/' + pedido.cartId).then(function (c) { fin = Date.now() + c.carrito.segundosRestantes * 1000; });
+    }).catch(function (e) { $('#formas').innerHTML = '<p class="panel">' + TS.esc(e.message) + '</p>'; });
+  }
+  function pagar(metodo, extra) {
+    if (enviando) return; enviando = true;
+    var datos = { ref: ref, metodo: metodo };
+    for (var k in extra) datos[k] = extra[k];
+    TS.api('POST', 'pagos/simular', datos)
+      .then(function (r) { mostrarResultado(r.pedido, r.estado); })
+      .catch(function (e) { TS.aviso(e.message, 'error'); if (e.status === 409) cargar(); })
+      .then(function () { enviando = false; });
+  }
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+      ['CARD', 'PSE', 'NEQUI'].forEach(function (t) { $('#f' + t).classList.toggle('oculto', t !== b.dataset.tab); });
+    });
+  });
+  $('#tNum').addEventListener('input', function (e) { var v = e.target.value.replace(/\D/g, '').slice(0, 16); e.target.value = v.replace(/(.{4})/g, '$1 ').trim(); });
+  $('#fCARD').addEventListener('submit', function (e) { e.preventDefault(); pagar('CARD', { tarjeta: $('#tNum').value }); });
+  $('#fPSE').addEventListener('submit', function (e) { e.preventDefault(); pagar('PSE', { resultado: $('#pRes').value }); });
+  $('#fNEQUI').addEventListener('submit', function (e) { e.preventDefault(); pagar('NEQUI', { resultado: $('#nRes').value }); });
+  setInterval(function () {
+    if (!fin) return;
+    var s = (fin - Date.now()) / 1000;
+    $('#reloj').textContent = TS.mmss(s);
+    if (s <= 0 && pedido && pedido.estado === 'pendiente_pago') { fin = 0; TS.aviso('La reserva venció. Vuelve a la tienda para intentarlo de nuevo.', 'error'); setTimeout(cargar, 1500); }
+  }, 1000);
+  cargar();
+})();
+</script>
+</body>
+</html>
