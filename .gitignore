@@ -1,0 +1,14 @@
+# compilación
+build/
+*.class
+build-fuentes.txt
+# datos generados al usar la tienda
+datos/*.json
+datos/*.tmp
+pruebas/resultado-pruebas.json
+# sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
