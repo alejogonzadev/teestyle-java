@@ -1,0 +1,12 @@
+stateDiagram-v2
+  [*] --> pendiente_pago: checkout (unidades reservadas 15 min)
+  pendiente_pago --> pagado: pago aprobado
+  pendiente_pago --> arte_pendiente: pago aprobado y es personalizada
+  pendiente_pago --> rechazado: pago rechazado (se liberan unidades)
+  pendiente_pago --> cancelado: reserva vencida (se liberan unidades)
+  arte_pendiente --> en_produccion: propietaria aprueba el arte
+  pagado --> en_produccion: marcar en estampado
+  pagado --> despachado: marcar despachado + guía
+  en_produccion --> despachado: marcar despachado + guía
+  despachado --> entregado
+  entregado --> [*]

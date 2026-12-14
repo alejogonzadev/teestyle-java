@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph N[Navegador]
+    T[Tienda<br/>index.html + tienda.js]
+    P[Simulador de pago<br/>pago.html]
+    A[Panel del equipo<br/>admin.html + panel.js]
+    C1[comun.js<br/>acceso a la API]
+  end
+  subgraph S[Servidor Node.js - server.js]
+    R[API REST /api/...]
+    CORE[core.js<br/>reglas de negocio:<br/>reservas, pedidos, pagos,<br/>inventario, reportes]
+    DB[(data/db.json)]
+  end
+  T --> C1
+  P --> C1
+  A --> C1
+  C1 -- HTTP JSON --> R
+  R --> CORE --> DB
+  C1 -. modo demo sin servidor .-> CORE2[core.js en el navegador<br/>+ localStorage]

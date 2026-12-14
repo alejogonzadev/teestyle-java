@@ -1,0 +1,60 @@
+classDiagram
+  direction TB
+  class JsonSerializable {
+    <<interface>>
+    +aJson() Map
+  }
+  class ItemInventario {
+    <<abstract>>
+    #sku, talla, color
+    #stock: int
+    #reservado: int
+    +disponible() int
+    +reservar(n) boolean
+    +liberar(n)
+    +confirmarVenta(n)
+    +fijarStock(n) int
+    +grupo()* String
+  }
+  class VarianteProducto
+  class PrendaLisa
+  class Producto {
+    -nombre, precio, tipo
+    +agregarVariante(v)
+  }
+  class LineaCarrito {
+    <<abstract>>
+    #cantidad, precio
+    +skuInventario()* String
+    +subtotal() long
+  }
+  class LineaProducto
+  class LineaPersonalizada {
+    -arte: ArteCliente
+  }
+  class Carrito {
+    -estado: EstadoCarrito
+    -expira: long
+    +agregar(linea)
+    +vencido(ahora) boolean
+  }
+  class Pedido {
+    -estado: EstadoPedido
+    -cliente: Cliente
+    -pago: Pago
+    +cambiarEstadoManual(e)
+  }
+  class EstadoPedido {
+    <<enumeration>>
+    +siguientesManuales() Set
+  }
+  JsonSerializable <|.. ItemInventario
+  ItemInventario <|-- VarianteProducto
+  ItemInventario <|-- PrendaLisa
+  Producto "1" *-- "1..*" VarianteProducto
+  JsonSerializable <|.. LineaCarrito
+  LineaCarrito <|-- LineaProducto
+  LineaCarrito <|-- LineaPersonalizada
+  Carrito "1" o-- "*" LineaCarrito
+  Pedido "1" o-- "1..*" LineaCarrito
+  Pedido --> EstadoPedido

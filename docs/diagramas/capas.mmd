@@ -1,0 +1,13 @@
+flowchart TB
+  UI["Capa de presentación — public/<br/>index.html, pago.html, admin.html (HTML, CSS, JavaScript)"]
+  WEB["co.teestyle.web<br/>ManejadorApi · RutasApi · Ruta · Controlador · ManejadorArchivos"]
+  SRV["co.teestyle.servicio<br/>CarritoService · PedidoService · PagoService · AdminService · ReporteService · InventarioService"]
+  PAS["co.teestyle.pasarela<br/>«interface» PasarelaPagos · PasarelaSandbox · FirmaEventos · EventoPago"]
+  PER["co.teestyle.persistencia<br/>ContextoDatos (candado) · «interface» Repositorio · RepositorioArchivoJson · BaseDatos · Semilla"]
+  MOD["co.teestyle.modelo<br/>ItemInventario · Producto · Carrito · LineaCarrito · Pedido · Pago · enumeraciones"]
+  JSON[("datos/tienda.json")]
+  UI -- "HTTP / JSON" --> WEB --> SRV
+  SRV --> PAS
+  SRV --> PER --> JSON
+  SRV -. usa .-> MOD
+  PER -. usa .-> MOD
