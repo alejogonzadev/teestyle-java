@@ -76,6 +76,10 @@ Compilación manual, sin scripts:
 concurrencia PC-01: 50 hilos compran al mismo tiempo 10 unidades y el sistema debe vender exactamente 10.
 Resultado esperado: `18 de 18 pruebas aprobadas`. El detalle queda en `pruebas/resultado-pruebas.json`.
 
+## Repositorio
+
+https://github.com/alejogonzadev/teestyle-java
+
 ## Documentos
 
 En `docs/` están la formulación del proyecto (Actividad 2, corregida), el prototipo funcional (Actividad 4)
